@@ -1,6 +1,6 @@
 // Code Quest service worker: precache the app so lessons work offline after the first load.
 // Only same-origin GET requests are cached; AI API calls always go to the network.
-const CACHE = 'codeQuest-sw3-202611270952-12e3f3e2bb';
+const CACHE = 'codeQuest-sw4-202611272015-b86d8f634e';
 const FILES = ["./","app.css","app.js","family-sync.js","family-wallet.js","icons/apple-touch-icon.png","icons/icon-192.png","icons/icon-512.png","icons/maskable-512.png","index.html","kit/music.js","kit/ocarina.js","kit/pack.js","kit/skin.js","manifest.webmanifest","templates/arcade-shooter.html","templates/platformer.html","templates/puzzle-match.html","templates/temple-adventure.html"];
 self.addEventListener('install', (e) => {
   // fresh copies from the server (never from the browser's HTTP cache), so a new version can't be filled with old files
