@@ -1,7 +1,7 @@
 // Code Quest service worker: precache the app so lessons work offline after the first load.
 // Only same-origin GET requests are cached; AI API calls always go to the network.
-const CACHE = 'codeQuest-sw2-202611262111-39df415ac2';
-const FILES = ["./","app.css","app.js","icons/apple-touch-icon.png","icons/icon-192.png","icons/icon-512.png","icons/maskable-512.png","index.html","kit/music.js","kit/ocarina.js","kit/pack.js","kit/skin.js","manifest.webmanifest","templates/arcade-shooter.html","templates/platformer.html","templates/puzzle-match.html","templates/temple-adventure.html"];
+const CACHE = 'codeQuest-sw2-202611262358-a1b45276ca';
+const FILES = ["./","app.css","app.js","family-wallet.js","icons/apple-touch-icon.png","icons/icon-192.png","icons/icon-512.png","icons/maskable-512.png","index.html","kit/music.js","kit/ocarina.js","kit/pack.js","kit/skin.js","manifest.webmanifest","templates/arcade-shooter.html","templates/platformer.html","templates/puzzle-match.html","templates/temple-adventure.html"];
 self.addEventListener('install', (e) => {
   // fresh copies from the server (never from the browser's HTTP cache), so a new version can't be filled with old files
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
