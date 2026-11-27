@@ -13,7 +13,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e.reason;var m='U
 setTimeout(function(){if(window.__stage!=='mounted'){out('Code Quest did not finish starting (stage='+window.__stage+'). Boot log:\n'+window.__bootLog.join('\n'))}},15000);lg('head script ran')})();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://api.anthropic.com; frame-src 'self' data: blob:; child-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://api.anthropic.com https://script.google.com https://script.googleusercontent.com http://127.0.0.1:* http://localhost:*; frame-src 'self' data: blob:; child-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <title>Code Quest</title>
 <meta name="description" content="Learn vibe coding and game making with Navi: build apps and games by prompting an AI, step by step.">
 <meta name="theme-color" content="#0f2a1d">
@@ -50,6 +50,7 @@ window.CQ_SHOW_ERROR=show;window.addEventListener('error',function(e){show('Erro
 <script src="kit/ocarina.js"></script>
 <script>window.__stage="kit";window.__cqLog&&window.__cqLog("kit scripts ran")</script>
 <script src="family-wallet.js"></script>
+<script src="family-sync.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
