@@ -14,6 +14,25 @@ Every kid screen asks one question or offers one action, with at most 4 big cont
 - **Learn the magic**: 10 lessons aligned with **CSTA 1B (grades 3–5)** and **Code.org CS Fundamentals**: algorithms and sequencing, clear instructions for the AI, events, debugging with Undo, variables, conditionals, loops, functions ("spells"), debugging an error (Dark Link), and decomposition (which opens Make a game). Each lesson uses **PRIMM** (Predict → Run → Investigate → Modify → Make), starts with an optional 1-minute unplugged warm-up, and ends with a chest and a one-tap reflection.
 - **Robot Lab**: vibe-coding robotics in the style of Bee-Bot, Ozobot, Sphero and LEGO SPIKE classes. A Hyrule-style robot with bump, color/line and light sensors; 10 missions (drive forward, follow a path, square, maze, line following, gems, lava, patrol, dance with spells, rescue). He writes the robot's song in plain words; a parser (or, with the key, the AI as strictly validated JSON) turns it into readable blocks; the robot runs and he debugs.
 - **Family Wallet** (`family-wallet.js`, shared unchanged with Math Arena and Language Quest): Code Quest earns **Power** shards (lessons, missions and builds: +2; Dark Link: +3; fixing a failing check: +1; every Gold Skulltula: +1; active learning time) and shared rupees (+1 per passed check or correct prediction, +10 per unit, +25 per boss). A reward costs a full Triforce and a grown-up approves it with the PIN. The Hyrule Market sells cosmetics and **maker packs**, which appear at once as choices in Make a game and as Robot Lab looks.
+- **Robot Trials · mBot2** (Home → "Robot Trials · mBot2"; a lazy chunk `trials.js`, loaded only when he opens it): a robot-contest track for the skills of WRO RoboMission Elementary and RoboCup Junior Rescue Line Entry. He learns in a 2D simulator first, then on his own Makeblock mBot2.
+  - **His code, two views of one program:** tap-to-build blocks in mBlock 5 style (mBot2 Chassis, Quad RGB, Sensing, Control, Operators, Variables, My Blocks), with "Show me in Python", or a Python editor (line numbers, Tab = 4 spaces, kid-friendly errors that name the line). One safe tree-walking interpreter (no eval) runs both, step by step on the simulator clock, with a loop guard and a 2-minute limit.
+  - **Real API:** the robot API is mBlock's documented Python API for CyberPi / mBot2 / mBuild. The whole mapping is one table, `src/trials/api.js`, so his code runs unchanged on the robot (sources below).
+  - **Simulator:** top-down, with mBot2 geometry (wheel ≈ 64 mm until he measures his, 1° encoders, ±200 RPM, acceleration lag). There are two worlds: Perfect, and Real (wheel slip, motor mismatch, gyro drift, sensor noise, room light); Real is the default after the driving unit. Sensors: the Quad RGB (4 probes with calibration), Ultrasonic 2 (3–300 cm), the gyro, encoders, buttons A/B and the console. The mats are original WRO-style and RCJ-style designs (no official graphics). Watch mode shows the path trace, live readouts, an offset chart, 1×/2× speed and the running line.
+  - **Six units** use the graduation engine (quick check → learn → try with me → missions → final check ≥ 80 % with no hints → Graduated 🎓 → memory checks):
+    1. precise driving;
+    2. sensors;
+    3. line following;
+    4. code structure;
+    5. testing & debugging (with "Run it 10 times");
+    6. strategy & explaining ("Explain to the judge" and a build checklist).
+  - **Contest Day** has WRO-style L1–L3 and Rescue-Line-style L1–L3, each with random object positions, a surprise-rule card, 15 minutes to adapt and 3 attempts (the best counts). Each score band pays once.
+  - **No farming:** missions, units, real runs and score bands each pay once (`earnOnce`); hints or the coach make a try practice; a graduated mission is locked (a grown-up can open a PIN review that pays nothing).
+  - **Real robot bridge:** the Parent corner (Robot contests tab) has the switch "The mBot2 has arrived". It unlocks:
+    - the **Robot check** lesson (together: charge, mBlock, USB-C, choose CyberPi + the mBot2 extensions, firmware, his 3-line test, Quad RGB calibration, measure one wheel turn, check the sensors, Bluetooth/Wi-Fi off). His numbers feed the simulator.
+    - **Try it on your mBot2** on every mission: his own code; a grown-up confirms the report with the PIN and the "real run" treasure pays once.
+  - **Printable mat:** letter-size tiles at true scale with a 10 cm check line (the pocket loop is 12 pages), plus a poster-board plan.
+  - **AI coach** (only with the family key): coach-only prompt, at most one line of code. Without a key there is a 3-step hint ladder.
+  - **Data:** `codeQuest.robot.v1` syncs as a family progress key (newest 3 programs per mission, under 100 KB after 6 months; calibration included).
 - **No farming** (the family rule: treasure only for true learning; `family-wallet.js` 1.2 `earnOnce` / `rupeesOnce`): a Learn lesson, robot mission or classic lesson pays **once**, when he first passes it with good grades (80% or more, no hints). Then it shows **Graduated 🎓** and is locked in the path. A grown-up can unlock a review with the PIN, and a review pays nothing (its minutes count as repeat minutes). A pass with a hint or a lower grade is practice (marked ↻): no treasure, and it stays open to try again. A NEW game design pays once when 80% of its checks pass, the same design again pays nothing (the name and hero don't make a new design), and AI builds follow the same rule. A right answer pays 1 rupee once per question. At most 6 new-skill shards a day (the Hub can change it); the rest is banked for later days. Kid words: "New skills = treasure. Repeats = practice."
 - **Family Sync** (`family-sync.js` 1.1.0, shared unchanged with the other family apps; opt-in; several kid laptops): the grown-up sets things up once in the Family Hub on his own laptop, and this laptop connects once (the family link, or the 6-character code in Parent corner › Family sync). Then the family PIN replaces the local PIN, and the rewards, the look and the AI key (encrypted in transit, decrypted into the same `familyApps.anthropicKey.v1`) come from the Hub and are read-only here. His progress (`codeQuest.progress.v1`, `.settings.v1`, `.secrets.v1`), a small list of his games (`codeQuest.games.v1`: the newest 40 designs, so practice games rebuild exactly on a new laptop; AI-built HTML stays local) and a weekly summary (`familyApps.summary.code.v1`: lessons, games built, robot missions) reach the grown-up's dashboard. Projects stay in IndexedDB on this laptop. The Parent corner header shows a tiny "☁ synced" dot ("sync paused" if a save ever got too big to sync; the app keeps working). **Not connected = exactly as before**: no network, no new keys.
 - **Secret Treasures**: 19 hidden Gold Skulltulas (golden beetles in the Starlit Grove look); the House of Skulltula is the wallet's Secrets tab.
@@ -68,6 +87,9 @@ node tests/demo.mjs     # the demo bot reaches win and lose in all 6 genres; rea
 node tests/offline.mjs  # offline after one visit; updates always show when online
 node tests/sync.mjs     # Family Sync end-to-end with the real backend (tests/family-sync: Code.gs on the mock server), two profiles
 node tests/sizes.mjs    # key sizes after ~6 months of heavy use stay under 200 KB
+node tests/trials.mjs        # Robot Trials e2e at both sizes: blocks + Python paths, graduation, review, print view, Parent card, Robot check, real run, Contest Day, coach
+node tests/trials-sync.mjs   # Robot Trials across two laptops through the family mock: progress, calibration, pays once (also offline)
+node tests/trials/interp.test.mjs; node tests/trials/sim.test.mjs; node tests/trials/missions.test.mjs; node tests/trials/refs.test.mjs; node tests/trials/content.test.mjs; node tests/trials/api.test.mjs
 node tests/nofarm.mjs   # no farming: first pass pays once, repeats 0, the lock and the PIN review, new designs, once across two laptops
 (cd tests/family-sync && node tests/unit.mjs && node tests/wallet12.mjs)   # the shared modules' own tests
 (cd tests/fw-module && node family-wallet.test.cjs)   # the shared module's own unit tests
@@ -77,3 +99,22 @@ The tests use `@sparticuz/chromium` (a portable headless Chromium); any Playwrig
 
 ## Credits
 Art, music, sound effects and the ocarina come from the family "Hyrule kit" (original tunes; no Nintendo melodies). Fonts: Cinzel Decorative, Cinzel and Nunito, SIL Open Font License (see `kit/fonts/OFL-licenses.txt`).
+
+
+## Robot Trials: mBot2 API sources (verified) and "check on the real robot"
+Every name in `src/trials/api.js` was checked against Makeblock's official public documentation:
+- CyberPi Python API (gyro `get_rotation` / `reset_rotation`, `controller.is_press`, `console.print/println`, `timer.get/reset`, `led.on`, `stop_all`, `@event.start`, `@event.is_press`): https://www.yuque.com/makeblock-help-center-en/mcode/cyberpi-api
+- mBot2 chassis through CyberPi (`cyberpi.mbot2.forward/backward/turn_left/turn_right/straight/turn/drive_speed/drive_power/EM_stop/EM_get_angle/EM_reset_angle`): https://www.yuque.com/makeblock-help-center-en/mcode/cyberpi-api-shields
+- mBuild through CyberPi (`cyberpi.quad_rgb_sensor.get_offset_track/is_line/is_background/is_color/get_gray/get_color_sta`, `cyberpi.ultrasonic2.get`): https://www.yuque.com/makeblock-help-center-en/mcode/cyberpi-api-mbuild
+- Quad RGB sensor (probes L2 L1 R1 R2, button calibration): https://support.makeblock.com/hc/en-us/articles/12545566572695-About-Quad-RGB-Sensor
+- Encoder motor (1° detection): https://support.makeblock.com/hc/en-us/articles/12544873173783-About-180-Optical-Encoder-Motor ; size: https://www.makeblock.com/products/buy-mbot2 , https://education.makeblock.com/mbot2/
+- Setup (choose CyberPi, add the mBot2 extensions, firmware, Upload mode): https://support.makeblock.com/hc/en-us/articles/13068969262359-Program-CyberPi-with-mBlock-5 , https://support.makeblock.com/hc/en-us/articles/15811949853335-1-How-to-Connect-CyberPi-to-mBlock-5 , https://support.makeblock.com/hc/en-us/articles/15810997673495-7-How-to-Update-CyberPi-Firmware , https://mblock.cc/pages/downloads
+- Contest rules: https://wro-association.org/wp-content/uploads/WRO-2026-RoboMission-General-Rules.pdf , https://www.uselyouthrobotics.com/about-wro-2026 , https://junior.robocup.org/wp-content/uploads/2026/05/RCJRescueLineEntry2026-draft1.pdf , https://robocupjunior.us/
+
+Check on the real robot (accepted by the simulator, kept out of lessons, or flagged in them):
+- the `import mbot2, mbuild` module form mBlock's code view may show (the docs use `cyberpi.mbot2…` or `from cyberpi import *`); `mbot2.stop()` (use `EM_stop("all")`); `get_line_sta` (bit order, 1 = background); `get_yaw` sign;
+- whether timed moves, `straight` and `turn` wait until done (only `EM_turn` is documented as waiting; the blocks say "until done");
+- the sign of `get_rotation("z")` on a left turn; forward = (+v, −v) for `drive_speed` / `drive_power` (mirrored motors);
+- the wheel diameter (≈ 64 mm, not published: measure), wheel spacing, sensor positions; ultrasonic minimum (3 vs 5 cm) and close-range readings;
+- Quad RGB calibration from Python (the documented way is the sensor button); how to switch off CyberPi's Bluetooth/Wi-Fi; whether RoboCup Junior allows the Quad RGB line sensor;
+- block wording and colours: Makeblock documents only a few block texts ("when button ( ) pressed", "moves forward ( ) cm until done", "moves forward at ( ) RPM"); the rest and the category colours are close approximations.
