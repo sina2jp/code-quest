@@ -4,6 +4,50 @@ A learning web app that teaches **vibe coding** (building software by describing
 
 > Fan art inspired by The Legend of Zelda: Ocarina of Time. Not affiliated with or endorsed by Nintendo.
 
+## v3.8: one focused path (current)
+One ~15-minute daily path, one game area, one reward (tokens). Family modules: `family-wallet.js` **1.5.0** (tokens only,
+today plan) + `family-sync.js` 1.3.3, both byte-identical.
+- **Home** has exactly three big cards: **Today** ("15 min" → "Step k of 3" → "Done ✓"), **Review** ("n to review" /
+  "All caught up") and **Play** (his newest game's name). The family top bar is unchanged: Back · title · Today chip ·
+  tokens · ⚙. The ⚙ goes straight to the PIN and the grown-ups corner. The tokens counter is the module's tokens-only counter
+  and opens **My tokens** (tokens, today's plan, rewards to claim, tickets with the grown-up's PIN).
+- **Today** (`src/v2/today.js`, key `codeQuest.today.v1` = `{ v, day (local), step, done, at, lesson, mode, … }`): a story
+  beat (a Hyrule character, one line) → **1** a warm-up of up to 3 due or missed items (skipped when none) → **2** the next of
+  the 10 lessons, PRIMM exactly as before (predict, run, investigate, modify), whose Make step is now **change one thing in
+  his own game** (today's idea is the first chip; his first game if he has none; lesson 10 plans a new game) → **3** the
+  **4-of-5 check**: the lesson's own 5 graded points (predict, find the part on the first try, hands-on, no bonks, explain
+  why) — 4 graduate, exactly as before. A miss gets **"See it another way"** (a reteach card with a different picture) and the
+  missed points asked again with fresh items (transfer + explain-why included); still under 4 = practice, as before →
+  **Done for today** ("Tokens today: N", **Next up** from wallet 1.5, Home). Resuming returns to the current step; a new local
+  day starts a fresh path. With all 10 lessons graduated, Today keeps the same shape with a practice step (a robot program in
+  the simulator, or a change to his game) and a 5-item mixed check.
+- **Review** (`src/v2/review.js`): memory checks **+1 / +3 / +7 local days** after a lesson graduates (from the graduation
+  dates already saved, so lessons graduated before 3.8 come back too), then his missed items, newest first; one question
+  per screen (a second try, then the answer shows). Three memory checks = **Mastered**. The fields are new names inside his
+  progress object: `learn[n].mem38`, `learn[n].mastered38`, `missed38` (no older version used them).
+- **Play**: two tiles, **My games** (each game has a visible **Play / Watch** toggle; Watch is the demo bot) and **My robot**.
+  Play time counts toward tokens only after that day's Today is done; Watch never counts.
+- **My robot** (one robot area): **Program my robot** in two short screens (1 · his idea + the 12 proven ideas + "Copy prompt
+  for Claude"; 2 · the program box Claude writes into, the Check line, Try in simulator, Send / Stop, "It worked!"), **My
+  programs** (every program he sends is kept), **Robot missions** (the 4 best booklet missions, open from the start:
+  Obstacle dodger, Shy robot, Simple line follower, Gamepad driver) and the Bluetooth **Robot check** (after "The mBot2 has
+  arrived"). The pairing card opens from Send when the robot isn't connected.
+- **Tokens only** (`TOKENS_ONLY = true` in `src/flags.js`): no shards, rupees or Triforce from Code Quest (`payOnce` /
+  `rupeeOnce` return `tokens-only`; wallet 1.5 still records the once ids). His saved shard/rupee balances, ledgers, tickets
+  and pending approvals are never rewritten (wallet 1.5's one-time conversion reads them). Tokens come only from learning
+  time through the wallet tracker. Graduation and "passed once" marks work exactly as before.
+- **Grown-ups corner** (same PIN): Who's playing (unchanged), Report (+ a **Mastery** table: graduated date, +1/+3/+7,
+  Mastered), Rewards (wallet 1.5), AI & key, Backup, Settings (+ the look and **sound/music**), Family sync, Robot contests
+  (+ the robot link's cable switch, debug log and live check), About.
+- **Off his screens** (code kept behind `FEATURE_*` flags in `src/flags.js`; his data untouched; a direct link goes Home):
+  the More page, the 52 classic lessons (trails, workshop, gallery, builds, the Dark Link lessons, the 9 bosses), the
+  217-question quiz, Fairy Ocarina and secret songs, Secret Treasures / Gold Skulltulas, the Treasure wallet's old shard UI,
+  Hyrule Market, cosmetics and maker packs, the Kakariko shop, QR send-to-phone and `#play=` links, the Learn list page, Robot
+  Lab puzzles, the v3.5 robot projects home, and the classic Robot Trials (units, Contest Day, print mat, booklet pages,
+  advanced check). Tests can switch one back on with `window.CQ_TEST_FEATURES` (no screen ever sets it).
+- **The Grown-up player** sees the same simplified app (its own "@gp" copies, including `codeQuest.today.v1@gp`), earns
+  nothing, and every robot mission is open.
+
 ## Grown-up player (v3.7)
 A grown-up can play every part of Code Quest as their own run, completely apart from his (family modules `family-wallet.js`
 1.4.1 + `family-sync.js` 1.3.3, both shipped byte-identical).
@@ -24,7 +68,7 @@ A grown-up can play every part of Code Quest as their own run, completely apart 
   every lesson, mission, robot unit, Contest Day and the classic trail stay open, and graduated lessons replay without a PIN.
 - All app storage goes through one wrapper, `src/player.js` (built on `FamilyWallet.player`); the screens are in `src/v2/who.js`.
 
-## What's inside (v3: build, don't just play)
+## What's inside (v3 to v3.7; in v3.8 several parts are off his screens, see above)
 Every kid screen asks one question or offers one action, with at most 4 big controls (plus Back, a small gear and the wallet counter), at most 2 short sentences, text of 20px or more, 48px touch targets and bright backgrounds. **There is no free play:** every game in the kid flow runs as a demo that a robot plays, while he watches and improves it.
 
 - **Family UI rules (v3.6, the same in all 4 family apps):** one main button per screen; at most 5 tappable things besides the top bar (a uniform list counts as one; the two "workbench" screens Claude operates, a robot project and Program my robot, keep 6–8 controls in numbered steps with one main button); instruction lines of at most 12 words; body text 20px or more; buttons 48px or more; icons + words. The same top bar everywhere: **← Back · title · ⏱ Today chip · wallet · ⚙ grown-ups**. Nothing was deleted: every feature is at most 2 taps from Home and every old #route still works (tests/reachable.mjs lists them all).
@@ -114,6 +158,10 @@ npm i esbuild playwright-core @sparticuz/chromium
 python3 -m pip install --user pillow
 node build.mjs          # writes dist/ and the single-file preview; fails on any packaging-rule or scrub hit
 bash tests/run-all.sh   # every suite below in order, one line each
+node tests/today38.mjs    # v3.8 flows: Today end to end, resume, a new local day, the miss path (reteach + check again), practice days, Review +1/+3/+7, Play/Watch, tokens only
+node tests/screens38.mjs  # v3.8 every kid screen at 1440 and 390: the controls table (tests/out/controls-table.md), text/targets, no reward UI, the crawl, dropped routes → Home
+CQ_LIVE_DIST=<live v3.7 dist> node tests/migrate38.mjs   # nothing lost: a save made by the live v3.7 opened in v3.8 (deep subset, listed new fields, wallet/tickets byte-identical)
+CQ_LIVE_DIST=<live v3.7 dist> node tests/shots38.mjs     # before/after gallery (tests/out/gallery/index.html)
 node tests/grownup.mjs  # Grown-up player at both sizes: his keys/wallet/minutes/tokens byte-identical, switching, PIN gate, grown-up device view-only, sync never sends @gp keys, the 30-minute guard
 CQ_BEFORE=<v3.6 dist> node tests/shots-gp.mjs   # before/after gallery of the Grown-up player at 1440 and 390 (uses the grownup suite's shots)
 node tests/v2.mjs       # v2 walkthrough at 1440x900 and 390x844 (screen rules, 11-tap path, genres, AI mock, file:// and subpath boot)
