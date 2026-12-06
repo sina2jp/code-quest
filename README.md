@@ -4,6 +4,26 @@ A learning web app that teaches **vibe coding** (building software by describing
 
 > Fan art inspired by The Legend of Zelda: Ocarina of Time. Not affiliated with or endorsed by Nintendo.
 
+## Grown-up player (v3.7)
+A grown-up can play every part of Code Quest as their own run, completely apart from his (family modules `family-wallet.js`
+1.4.1 + `family-sync.js` 1.3.3, both shipped byte-identical).
+- **Who's playing?** sits at the top of the Parent corner. On his laptop, switching to the Grown-up needs the family PIN (or the
+  app's own parent PIN when no family PIN is set); back to him is one tap, and after 30 idle minutes his laptop goes back to him
+  by itself. The PIN typed to open the Parent corner counts for the switch for 2 minutes (held in memory only, never
+  stored), so it is asked once; after that the module's PIN sheet asks again. While the Grown-up plays, the top bar shows "👤 Grown-up" and the Grown-up's own minutes.
+- On a grown-up device (Family Sync role grownup) the app opens as the Grown-up; his run can be viewed there, read-only
+  ("Viewing …'s run · view only"; nothing is saved).
+- The Grown-up's progress is saved on this device only, in "@gp" copies: `codeQuest.progress.v1`, `.settings.v1`,
+  `.secrets.v1`, `.schema`, `.games.v1`, `.robot.v1`, `.draft.v2`, `.robotCode.v1`, `.robotPrograms.v1` (sessionStorage
+  `cq.programFrom`, `cq.lesson10`; IndexedDB `codeQuest.db@gp`). His keys are never renamed, migrated or written by the
+  Grown-up. Shared and unchanged: the parent PIN, the robot pairing and AI budget keys, every `familyApps.*` key; the look,
+  the AI switch, its daily cap and models stay family-wide (read from his settings).
+- Grown-up play earns no shards, rupees or tokens (a plain "Nice!"), never counts toward his minutes, tokens, graduation,
+  Secret Treasures, Market or the Hub's weekly summary, and has its own stats (minutes, lessons done, how much it learned).
+- The Grown-up starts with a placement choice (from the beginning, skip to the middle or advanced lessons, or Robot Trials);
+  every lesson, mission, robot unit, Contest Day and the classic trail stay open, and graduated lessons replay without a PIN.
+- All app storage goes through one wrapper, `src/player.js` (built on `FamilyWallet.player`); the screens are in `src/v2/who.js`.
+
 ## What's inside (v3: build, don't just play)
 Every kid screen asks one question or offers one action, with at most 4 big controls (plus Back, a small gear and the wallet counter), at most 2 short sentences, text of 20px or more, 48px touch targets and bright backgrounds. **There is no free play:** every game in the kid flow runs as a demo that a robot plays, while he watches and improves it.
 
@@ -78,7 +98,7 @@ Upload the contents of this folder as the repository root (for example `sina2jp/
 - The automated tests run malicious snippets that try to read the key, localStorage, IndexedDB, cookies and the parent page, and to reach the network by fetch, XHR, WebSocket, beacon, images, scripts, styles, iframes, forms, popups and navigation. All are blocked.
 
 ## Data
-- Projects, versions and the report: IndexedDB `codeQuest.db`. Settings and progress: localStorage keys starting with `codeQuest.` (with a schema version and migrations).
+- Projects, versions and the report: IndexedDB `codeQuest.db`. Settings and progress: localStorage keys starting with `codeQuest.` (with a schema version and migrations). The Grown-up player keeps its own "@gp" copies on this device (see above); `src/player.js` is the only place that touches storage.
 - The single-file preview inlines minified copies of the two shared family modules (each with a banner naming the exact dist sha256) so it stays under 1,600,000 characters; the dist ships `family-wallet.js` and `family-sync.js` byte-identical.
 - If saving fails, a banner warns and offers a backup. **Download backup** makes one JSON file; **Import** asks for confirmation before replacing data. Use it to move progress between the Mac and the iPhone.
 
@@ -93,6 +113,9 @@ Lessons work offline after the first visit (service worker).
 npm i esbuild playwright-core @sparticuz/chromium
 python3 -m pip install --user pillow
 node build.mjs          # writes dist/ and the single-file preview; fails on any packaging-rule or scrub hit
+bash tests/run-all.sh   # every suite below in order, one line each
+node tests/grownup.mjs  # Grown-up player at both sizes: his keys/wallet/minutes/tokens byte-identical, switching, PIN gate, grown-up device view-only, sync never sends @gp keys, the 30-minute guard
+CQ_BEFORE=<v3.6 dist> node tests/shots-gp.mjs   # before/after gallery of the Grown-up player at 1440 and 390 (uses the grownup suite's shots)
 node tests/v2.mjs       # v2 walkthrough at 1440x900 and 390x844 (screen rules, 11-tap path, genres, AI mock, file:// and subpath boot)
 node tests/genres.mjs   # every practice genre: sprites drawn, every success check, win/lose/restart
 node tests/secrets.mjs  # Secret Treasures: every secret once from its trigger, +1 Power shard each
